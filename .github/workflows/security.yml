@@ -1,0 +1,55 @@
+name: IaC Security Validation
+
+on:
+  pull_request:
+    paths: [ "bicep/**", "scripts/**", ".github/workflows/security.yml" ]
+  push:
+    branches: [ main ]
+
+jobs:
+  bicep-build:
+    name: bicep build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Bicep CLI
+        run: |
+          curl -sLo bicep https://github.com/Azure/bicep/releases/latest/download/bicep-linux-x64
+          chmod +x bicep && sudo mv bicep /usr/local/bin/bicep
+          bicep --version
+      - name: Build Bicep
+        run: bicep build bicep/main.bicep
+
+  psrule:
+    name: PSRule for Azure
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/ps-rule@v2.9.0
+        with:
+          modules: PSRule.Rules.Azure
+          inputPath: bicep/
+          outputFormat: NUnit3
+          outputPath: psrule-results.xml
+
+  checkov:
+    name: checkov
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: bridgecrewio/checkov-action@master
+        with:
+          directory: bicep
+          framework: bicep
+          quiet: true
+          soft_fail: false
+
+  pssa:
+    name: PSScriptAnalyzer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: |
+          Install-Module -Name PSScriptAnalyzer -Force -Scope CurrentUser
+          Invoke-ScriptAnalyzer -Path scripts/ -Recurse -Severity Error,Warning -EnableExit
