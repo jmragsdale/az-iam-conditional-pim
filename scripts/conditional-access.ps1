@@ -74,7 +74,7 @@ $riskPolicy = @{
 
 foreach ($p in @($mfaPolicy,$legacyPolicy,$compliantDevicePolicy,$riskPolicy)) {
     New-MgIdentityConditionalAccessPolicy -BodyParameter $p
-    Write-Host "Created (report-only): $($p.displayName)"
+    Write-Output "Created (report-only): $($p.displayName)"
 }
 
-Write-Host "`nAll policies created in REPORT-ONLY. Monitor sign-in logs for 1-2 weeks before enabling."
+Write-Output "`nAll policies created in REPORT-ONLY. Monitor sign-in logs for 1-2 weeks before enabling."

@@ -14,8 +14,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install Bicep CLI
         run: |
-          curl -sLo bicep https://github.com/Azure/bicep/releases/latest/download/bicep-linux-x64
-          chmod +x bicep && sudo mv bicep /usr/local/bin/bicep
+          curl -sLo "$RUNNER_TEMP/bicep-cli" https://github.com/Azure/bicep/releases/latest/download/bicep-linux-x64
+          chmod +x "$RUNNER_TEMP/bicep-cli" && sudo mv "$RUNNER_TEMP/bicep-cli" /usr/local/bin/bicep
           bicep --version
       - name: Build Bicep
         run: bicep build bicep/main.bicep
