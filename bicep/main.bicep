@@ -19,6 +19,9 @@ param maxActivationDuration string = 'PT4H'
 @description('Role name prefix to keep custom roles discoverable')
 param namePrefix string = 'lz'
 
+@description('Start of the PIM eligibility window (defaults to deployment time; utcNow() is only allowed as a parameter default)')
+param eligibilityStartTime string = utcNow()
+
 // --- Custom RBAC role: scoped, action-list explicit, NotActions for sensitive ops ---
 var roleDefName = guid(resourceGroup().id, '${namePrefix}-app-operator')
 
@@ -62,7 +65,7 @@ resource eligibility 'Microsoft.Authorization/roleEligibilityScheduleRequests@20
     roleDefinitionId: customRole.id
     requestType: 'AdminAssign'
     scheduleInfo: {
-      startDateTime: utcNow()
+      startDateTime: eligibilityStartTime
       expiration: {
         type: 'AfterDuration'
         duration: 'P365D'
